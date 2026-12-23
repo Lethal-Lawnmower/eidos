@@ -600,6 +600,12 @@ void bw_slots_settle(void)
     int cur = bw_slots_current(), i;
 
     bw_slots_try_end();             /* back at the title menu: the player's own save */
+    if (g_outside) {
+        /* A multiplayer game's file is in force (bw_slots_load_file).  A new game's holds no save yet: below it would
+         * be taken for the player's slot with a broken one, the player's own file put back in force, and the
+         * multiplayer game would save over the player's own game. */
+        return;
+    }
     judge_all();
     if (hidden(cur) && bw_slots_used(cur) && g_pending == 0 &&
         !(bw_mod_title_autostart_pending != NULL && bw_mod_title_autostart_pending())) {
