@@ -40,6 +40,18 @@ Other windows give between 270 and about 500 rows, and a narrow one (a tablet
 held upright) about 360 columns. A layout must fit 480 x 270 and may use more
 room.
 
+A phone held upright (at least 3:2, by touch, in Kosmos) keeps 320 columns
+instead (`UI_UPRIGHT_COLS`), so everything is larger, and a recipe asks
+`ui_upright(c)` for its upright form: in a battle the message runs along the
+bottom, your plates stand over it and the commands or moves over those, all as
+wide as the phone; the X menu stands at the bottom right with the party beside
+its top; the party, Bag, Pokedex, shop, Save and settings have higher rows and
+buttons. Plasma and Harmonia have no upright form yet and keep 360 columns.
+
+What a camera cutout covers at the top (`safe_t`) is cut off the window before
+any recipe runs and put back on the finished canvas (`ui_with_top`), so no
+layout reaches under it. `g_ui_top_cut` is its height in window pixels.
+
 ## The files
 
 | File or folder | What |

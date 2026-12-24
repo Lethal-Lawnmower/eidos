@@ -61,6 +61,8 @@
 #include "padglyph.h"
 #include "type_icons.h"
 
+int g_ui_top_cut;           /* what a cutout covers at the top, window pixels, this frame's (core/frame.c) */
+
 /* ------------------------------------------------------------------ */
 /* Themes                                                              */
 /* ------------------------------------------------------------------ */
@@ -2096,22 +2098,24 @@ void ui_def_party_row(EidosUiCtx *c, int x, int y, int w, int slot, const char *
                   int gender, int level, int hp, int maxhp, const UiImage *icon,
                   int selected)
 {
-    const int h = 30;
+    const int tall = ui_party_row_height_now() > 30 ? ui_party_row_height_now() : 30, h = 30;
+    const int y0 = y;           /* (a taller row, on a phone held upright: the contents in its middle) */
     char num[16], lv[48], hpn[24];
     int tw, hw, nx;
 
+    y += (tall - h) / 2;
     num[0] = (char)('1' + slot);
     num[1] = '\0';
     if (name == NULL) {
-        ui_panel(c, x, y, w, h, CUT_DEF, 5, 0x06182Cu, UI_NAVY, 200);
+        ui_panel(c, x, y0, w, tall, CUT_DEF, 5, 0x06182Cu, UI_NAVY, 200);
         ui_text(c, x + 10, y + ui_text_y(h, UI_FONT_LARGE), num, UI_EDGE2, -1, UI_FONT_LARGE, 1);
         ui_text(c, x + 40, y + ui_text_y(h, UI_FONT_LARGE), ui_tr("Empty"), UI_EDGE2, -1,
                 UI_FONT_LARGE, 1);
         return;
     }
-    ui_panel(c, x, y, w, h, CUT_DEF, 5, selected ? UI_NAVY2 : UI_NAVY,
+    ui_panel(c, x, y0, w, tall, CUT_DEF, 5, selected ? UI_NAVY2 : UI_NAVY,
              selected ? UI_SKY : 0x084A73u, 235);
-    ui_fill(c, x + 2, y + 2, 13, h - 4, 0x04182Cu, 255);                  /* index strip */
+    ui_fill(c, x + 2, y0 + 2, 13, tall - 4, 0x04182Cu, 255);                  /* index strip */
     ui_text(c, x + 5, y + ui_text_y(h, UI_FONT_LARGE), num, UI_LIGHT, UI_EDGE,
             UI_FONT_LARGE, 1);
     if (icon != NULL) {

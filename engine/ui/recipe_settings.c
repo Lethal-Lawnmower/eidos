@@ -292,7 +292,7 @@ static void settings_run(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *i
     static const char *const hints[] = { "A", "Choose", "B", "Back", "L R", "Section" };
     static const u32 hint_keys[] = { BW_KEY_A, BW_KEY_B, BW_KEY_R };
     int cw = c->canvas->w, ch = c->canvas->h;
-    int mw, mh, mx, my, i, n, cur, rowh = 20, top, tab_pad = 16;
+    int mw, mh, mx, my, i, n, cur, rowh = ui_upright(c) ? 32 : 20, top, tab_pad = 16;
     int tabs = eidos_sui_tab_count(), tab = eidos_sui_tab(), level = eidos_sui_level();
     char head[48], value[48], label[48];
     int target = -1, target_choice = -1, target_adj = 0, target_zone = -1;
@@ -328,7 +328,7 @@ static void settings_run(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *i
         }
     }
     mh = ch - ui_bar_h(c) - 16;
-    if (mh > 270) mh = 270;
+    if (mh > (ui_upright(c) ? 330 : 270)) mh = ui_upright(c) ? 330 : 270;
     mx = (cw - mw) / 2;
     my = (ch - ui_bar_h(c) - mh) / 2;
     (void)ui_window(c, "settings", &mx, &my, &mw, &mh, NULL);
@@ -396,7 +396,7 @@ static void settings_run(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *i
                 EidosUiRect pr;
                 int pst, on = j == active;
 
-                pr.x = cx + j * cwid; pr.y = ry + 3; pr.w = cwid - 4; pr.h = 14;
+                pr.x = cx + j * cwid; pr.h = rowh > 20 ? 22 : 14; pr.y = ry + (rowh - pr.h) / 2; pr.w = cwid - 4;
                 pst = eidos_ui_hit(pr);
                 if (on) {
                     ui_panel(c, pr.x, pr.y, pr.w, pr.h, UI_CUT_TL | UI_CUT_BR, 3, UI_CYAN2, UI_CYAN, 255);
@@ -404,7 +404,7 @@ static void settings_run(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *i
                     ui_panel(c, pr.x, pr.y, pr.w, pr.h, UI_CUT_TL | UI_CUT_BR, 3, 0x242424u, UI_EDGE2, 255);
                 }
                 ui_text(c, pr.x + (pr.w - ui_text_w(names[j], UI_FONT_SMALL)) / 2,
-                        pr.y + ui_text_y(14, UI_FONT_SMALL), names[j], on ? UI_WHITE : UI_EDGE2,
+                        pr.y + ui_text_y(pr.h, UI_FONT_SMALL), names[j], on ? UI_WHITE : UI_EDGE2,
                         on ? 0x003C50 : -1, UI_FONT_SMALL, 1);
                 if (pst & EIDOS_UI_CLICK) {
                     target = i;

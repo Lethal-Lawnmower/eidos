@@ -365,7 +365,6 @@ static void ui_frame_inside(const EidosUiFrame *in, EidosUiView *view, const Eid
  * top, each a copy of its first row, so a bar or a page that touches the
  * top edge reaches up behind the cutout.  The world still fills the window.
  */
-int g_ui_top_cut;                       /* window pixels, this frame's */
 
 const EidosUiCanvas *ui_with_top(EidosUiCanvas *whole, const EidosUiCanvas *cv, int win_h)
 {

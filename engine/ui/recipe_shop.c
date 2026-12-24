@@ -427,7 +427,7 @@ static void draw_dialog(EidosUiCtx *c, const Shop *s, int mx, int my, int mw, in
 {
     char msg[256];
     int dw = ui_min(mw - 24, 320), lines, dh, dx, dy, i;
-    int row_h = 20;
+    const int row_h = ui_upright(c) ? 32 : 20;
     int qty = s->state == S_QTY, yn = s->state == S_YESNO;
     int wait = !qty && !yn;
 
@@ -554,7 +554,7 @@ static void run_shop(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *in)
 
     mw = ui_clamp(cw * 90 / 100, 330, 520);
     mw = ui_min(mw, cw - 8);
-    mh = ui_clamp(ch * 88 / 100, 200, 300);
+    mh = ui_clamp(ch * 88 / 100, 200, ui_upright(c) ? 460 : 300);
     mh = ui_min(mh, hints_y - 4);
     mx = (cw - mw) / 2;
     my = (hints_y - mh) / 2;
@@ -603,9 +603,9 @@ static void run_shop(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *in)
     list_x = mx + pad;
     list_w = det_x - 6 - list_x;
     total = s.count + 1;
-    rowh = 24;
+    rowh = ui_upright(c) ? 38 : 24;
     rows = ui_max(1, ui_min(total, (body_h + 2) / (rowh + 2)));
-    rowh = ui_clamp((body_h - (rows - 1) * 2) / rows, 22, 30);
+    rowh = ui_clamp((body_h - (rows - 1) * 2) / rows, 22, ui_upright(c) ? 46 : 30);
     {
         int row_pitch = rowh + 2;
         int list_h = rows * row_pitch - 2;

@@ -582,7 +582,7 @@ static void draw_popup(EidosUiCtx *c, const BagView *v, int lx, int ly, int lw, 
 {
     void *menu = rdp(v->work, W_MENULIST);
     const char *labels[4];
-    int n, i, bw = 84, bh = 20, gap = 3, x, y, total;
+    int n, i, bw = 84, bh = ui_upright(c) ? 32 : 20, gap = 3, x, y, total;
 
     if (menu == NULL) {
         return;
@@ -673,7 +673,7 @@ static void draw_dialog(EidosUiCtx *c, const BagView *v, int mx, int my, int mw,
 {
     char msg[256];
     int dw = ui_min(mw - 24, 300), lines, dh, dx, dy, i;
-    int row_h = 20;
+    const int row_h = ui_upright(c) ? 32 : 20;
 
     message_text(v, msg, (int)sizeof msg);
     if (v->quantity) {
@@ -817,7 +817,7 @@ static void run_bag(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *in)
     /* ---- the modal ------------------------------------------------- */
     mw = ui_clamp(cw * 90 / 100, 330, 520);
     mw = ui_min(mw, cw - 8);
-    mh = ui_clamp(ch * 88 / 100, 200, 300);
+    mh = ui_clamp(ch * 88 / 100, 200, ui_upright(c) ? 370 : 300);
     mh = ui_min(mh, hints_y - 4);
     mx = (cw - mw) / 2;
     my = (hints_y - mh) / 2;
@@ -925,7 +925,7 @@ static void run_bag(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *in)
     det_x = mx + mw - pad - det_w;
     list_x = tabs_x + tabs_w + 6;
     list_w = det_x - 6 - list_x;
-    rowh = ui_clamp((body_h - (ROWS - 1) * 2) / ROWS, 24, 30);
+    rowh = ui_clamp((body_h - (ROWS - 1) * 2) / ROWS, 24, ui_upright(c) ? 54 : 30);
     if (themed) {
         list_x = bl.list.x;
         list_w = bl.list.w;
@@ -938,7 +938,7 @@ static void run_bag(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *in)
 
     /* ---- the pockets ------------------------------------------------ */
     {
-        int th = ui_clamp((body_h - 4 * 4) / POCKETS, 18, 26);
+        int th = ui_clamp((body_h - 4 * 4) / POCKETS, 18, ui_upright(c) ? 62 : 26);
 
         for (i = 0; i < POCKETS; i++) {
             int ty = body_y + i * (th + 4);

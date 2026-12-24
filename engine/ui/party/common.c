@@ -99,9 +99,11 @@ void party_modal_rect(const EidosUiCtx *c, int *x, int *y, int *w, int *h)
     int cw = c->canvas->w, ch = c->canvas->h;
     int mw = cw - cw / 10, mh = ch - ui_bar_h(c) - 12;
 
+    const int most = ui_upright(c) ? 300 : 216;     /* (a phone held upright has the height for larger rows) */
+
     if (mw > 460) mw = 460;
     if (mw < 280) mw = cw - 8;
-    if (mh > 216) mh = 216;
+    if (mh > most) mh = most;
     if (mh < 150) mh = ch - ui_bar_h(c) - 4;
     *w = mw;
     *h = mh;

@@ -1002,7 +1002,7 @@ static void menu_run(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *in)
     }
     menu_party(&mf);
     menu_buttons(&mf);
-    mf.hint = field_hint_bar(mf.c, mf.ch - ui_bar_h(mf.c), mf.cw, hints, 3);
+    mf.hint = field_hint_bar(mf.c, mf.ch - ui_bar_h(mf.c), mf.cw, hints, ui_upright(mf.c) ? 2 : 3);     /* (the phone's two buttons need the room) */
     menu_title_button(&mf);
     menu_clicks(&mf);
 }

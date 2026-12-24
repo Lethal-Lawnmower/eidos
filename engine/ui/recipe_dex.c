@@ -411,7 +411,7 @@ static void dex_layout(EidosUiCtx *c, DexLayout *L)
         return;
     }
     L->mw = ui_clamp(W * 9 / 10, ui_min(W - 8, 300), 560);
-    L->mh = ui_clamp(H * 9 / 10, ui_min(H - 8, 170), 320);
+    L->mh = ui_clamp(H * 9 / 10, ui_min(H - 8, 170), ui_upright(c) ? 500 : 320);
     L->mx = (W - L->mw) / 2;
     L->my = ui_max(2, (H - L->mh) / 2);
     L->bx = L->mx + 5;

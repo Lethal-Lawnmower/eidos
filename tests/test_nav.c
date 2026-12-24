@@ -132,6 +132,8 @@ void acc_world_step(const AccTile *from, int dir, int how, AccStep *out)
     }
 }
 
+void acc_out_buzz(int kind) { (void)kind; }
+
 void acc_say(unsigned how, const char *s)
 {
     size_t n = strlen(g_said);

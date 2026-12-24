@@ -48,12 +48,13 @@ void bt_sheet_tile(EidosUiCtx *c, int x, int y, int w, int h, u32 col, int sel, 
 void bt_action_tile(EidosUiCtx *c, int x, int y, int w, int h, const char *label, u32 col,
                         int sel, int enabled)
 {
-    int tw = ui_text_w(label, UI_FONT_MEDIUM);   /* the small font has no E acute */
+    const int font = h >= 36 ? UI_FONT_LARGE : UI_FONT_MEDIUM;      /* the small font has no E acute */
+    int tw = ui_text_w(label, font);
 
     bt_sheet_tile(c, x, y, w, h, col, sel, enabled);
-    ui_text(c, x + (w - tw) / 2, y + ui_text_y(h, UI_FONT_MEDIUM), label,
+    ui_text(c, x + (w - tw) / 2, y + ui_text_y(h, font), label,
             !enabled ? UI_EDGE2 : sel ? UI_WHITE : col, (s32)dark3(enabled ? col : UI_EDGE2),
-            UI_FONT_MEDIUM, 1);
+            font, 1);
 }
 
 /* A move: the name (the medium font when the large one does not fit),

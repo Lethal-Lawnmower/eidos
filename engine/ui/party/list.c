@@ -416,7 +416,8 @@ static void party_places(PartyFrame *pf)
     EidosUiCtx *c = pf->c;
     const UiThemeOps *theme = pf->theme;
     const int menu_n = pf->menu_n;
-    int i, rowh = 30, gap = 7, x0, y0;
+    const int up = ui_upright(c);
+    int i, rowh = up ? 52 : 30, gap = 7, x0, y0;
 
     /* The places: Kosmos's (two columns, three rows, in the game's plate
      * order; the prompt under them; the menu at the lower right), then the
@@ -445,7 +446,7 @@ static void party_places(PartyFrame *pf)
     pf->pl.msg.w = pf->mw - 16;
     pf->pl.msg.h = pf->my + pf->mh - 6 - pf->pl.msg.y;
     pf->pl.menu.w = 112;
-    pf->pl.menu_eh = 17;
+    pf->pl.menu_eh = up ? 30 : 17;
     pf->pl.menu.x = pf->mx + pf->mw - 8 - pf->pl.menu.w;
     pf->pl.menu.y = y0 + 28;
     pf->pl.menu.h = pf->my + pf->mh - 6 - pf->pl.menu.y;
@@ -543,6 +544,7 @@ static void party_plates(PartyFrame *pf)
     int i;
 
     g_party_hover = -1;
+    ui_party_row_height(pf->pl.slot[0].h > 30 ? pf->pl.slot[0].h : 0);
     for (i = 0; i < 6; i++) {
         int x = pf->pl.slot[i].x, y = pf->pl.slot[i].y;
         void *mon = plate_mon(&pf->v, i);
@@ -579,7 +581,7 @@ static void party_plates(PartyFrame *pf)
                 pm.slot = i;
                 theme->party_plate(c, &pf->pl.slot[i], &pm);
             } else {
-                ui_party_row(c, x, y, pf->colw, i, NULL, 0, 0, 0, 0, NULL, 0);
+                ui_party_row(c, x, pf->pl.slot[i].y, pf->colw, i, NULL, 0, 0, 0, 0, NULL, 0);
             }
             continue;
         }
@@ -592,6 +594,7 @@ static void party_plates(PartyFrame *pf)
         } else if (i == g_party_hover) {
             sel = 1;
         }
+        y += pf->pl.slot[i].h > 30 ? (pf->pl.slot[i].h - 30) / 2 : 0;       /* the row's words, in a tall row's middle */
         if (theme->party_plate != NULL) {
             UiPartyMon pm;
             char nick[40], note[32];
@@ -620,13 +623,13 @@ static void party_plates(PartyFrame *pf)
                 mon_nick(mon, nick, (int)sizeof nick);
             }
             if (egg) {
-                ui_party_row(c, x, y, pf->colw, i, nick, 2, 0, 0, 0, icon, sel);
+                ui_party_row(c, x, pf->pl.slot[i].y, pf->colw, i, nick, 2, 0, 0, 0, icon, sel);
             } else {
                 int lvw;
                 char lv[16];
 
                 ui_party_row_held(ui_held_kind(pv(mon, P_ITEM)));  /* its mark, on the icon's feet */
-                ui_party_row(c, x, y, pf->colw, i, nick, gender_of(mon), (int)pv(mon, P_LEVEL),
+                ui_party_row(c, x, pf->pl.slot[i].y, pf->colw, i, nick, gender_of(mon), (int)pv(mon, P_LEVEL),
                              (int)hp, (int)maxhp, icon, sel);
                 st = mon_status(mon, hp);
                 if (st >= 0) {
@@ -669,6 +672,7 @@ static void party_plates(PartyFrame *pf)
             }
         }
     }
+    ui_party_row_height(0);
 }
 
 static void party_detail(PartyFrame *pf)

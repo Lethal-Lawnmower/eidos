@@ -767,6 +767,10 @@ void ui_read_mouse(const EidosUiFrame *in)
     const EidosUiMouse *m = &in->mouse;
 
     if (script_mouse(in->frame, &scripted)) {
+        if (scripted.y > 0) {
+            /* a scripted place is in the window's pixels, and `in` is the window below the cutout */
+            scripted.y = scripted.y > g_ui_top_cut ? scripted.y - g_ui_top_cut : 0;
+        }
         m = &scripted;
     }
     if (m->x < 0 || m->y < 0) {

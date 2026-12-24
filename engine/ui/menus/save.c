@@ -180,8 +180,11 @@ static void save_run(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *in)
     gd = game_data();
     misc = (gd != NULL && GAME_DATA_GetMiscSave != NULL) ? GAME_DATA_GetMiscSave(gd) : NULL;
 
+    /* the two answers: thumb-sized on a phone held upright */
+    const int bw = ui_upright(c) ? 100 : 60, bh = ui_upright(c) ? 32 : 18;
+
     compact = c->canvas->h - ui_bar_h(c) - 6 < 196;
-    m = menu_modal_rect(c, 60, 260, 320, 80, compact ? 162 : 196, 220, compact ? 162 : 196);
+    m = menu_modal_rect(c, 60, 260, 320, 80, compact ? 162 : 196, 220, compact ? 162 : 196 + bh - 18);
     (void)ui_window(c, "save", &m.x, &m.y, &m.w, &m.h, NULL);
     ui_header(c, m.x + 4, m.y + 4, m.w - 8, ui_tr("SAVE"), NULL, NULL, UI_SKY);
 
@@ -325,22 +328,22 @@ static void save_run(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *in)
         int other_hover = 0;
 
         for (i = 0; i < 2 && st_yes_no; i++) {
-            hr.x = m.x + m.w - 10 - 62 * (2 - i) + 2; hr.y = y; hr.w = 60; hr.h = 18;
+            hr.x = m.x + m.w - 10 - (bw + 2) * (2 - i) + 2; hr.y = y; hr.w = bw; hr.h = bh;
             if (eidos_ui_hit(hr) & EIDOS_UI_HOVER) {
                 other_hover = 1;
             }
         }
         for (i = 0; i < 2; i++) {
-            int bx = m.x + m.w - 10 - 62 * (2 - i) + 2;
+            int bx = m.x + m.w - 10 - (bw + 2) * (2 - i) + 2;
             int st = 0;
 
-            hr.x = bx; hr.y = y; hr.w = 60; hr.h = 18;
+            hr.x = bx; hr.y = y; hr.w = bw; hr.h = bh;
             if (st_yes_no) {
                 st = eidos_ui_hit(hr);
             }
             /* the chosen one is the game's cursor, until the mouse is over
              * the other */
-            menu_pill(c, bx, y, 60, 18, ch[i],
+            menu_pill(c, bx, y, bw, bh, ch[i],
                  (st_yes_no && (int)cur == i && !other_hover) ? 1 : ((st & EIDOS_UI_HOVER) ? 2 : 0),
                  UI_SKY, UI_CYAN2, UI_FONT_LARGE);
             if (st & EIDOS_UI_CLICK) {
@@ -350,7 +353,7 @@ static void save_run(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *in)
         if (!st_yes_no) {
             ui_spinner(c, x + 2, y + 3, (int)(in->frame / 4u), UI_SKY);
         }
-        y += 22;
+        y += bh + 4;
     } else if (busy) {
         /* the game's own bar: the fill eases toward it */
         const int lit = pieces_lit(&s);

@@ -41,4 +41,11 @@ A gamepad works as on a computer.
 ## Tried
 
 2026-12-24, on Linux with made-up fingers (`finger` steps, `EIDOS_TOUCH_DEVICE=1`): the title,
-the list, directions, single steps, the menu and a battle. On an iPhone: not yet.
+the list, directions, single steps, the menu and a battle. On an iPhone
+15 Pro Max (a player's report, the build before the upright layouts): it starts, a ROM is
+picked, the game was played upright up to the catching tutorial, and a save is there after
+the app was closed. Which voice spoke is not known.
+
+The upright layouts ([one-screen-ui.md](one-screen-ui.md)) were looked at on Linux only, at
+that phone's size. With speech on a single tap is a gesture and presses no button on the
+screen; the large buttons are for who plays without speech.
