@@ -20,9 +20,15 @@
 #include <TargetConditionals.h>
 #endif
 
-/* Prism is made for the three desktop systems; elsewhere the game is silent. */
-#if defined(_WIN32) || (defined(__linux__) && !defined(__ANDROID__)) || (defined(__APPLE__) && !TARGET_OS_IPHONE)
+/* Prism is made for the three desktop systems and iOS; elsewhere the game is silent. */
+#if defined(_WIN32) || (defined(__linux__) && !defined(__ANDROID__)) || defined(__APPLE__)
 #define HOST_PRISM 1
+#endif
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+/* host/ios_view.m */
+extern int host_ios_voiceover(void);
+extern void host_ios_buzz(int kind);
+#define HOST_PRISM_HERE 1        /* no thread: VoiceOver takes its lines on the main one, where the game runs, and does not wait */
 #endif
 
 #if defined(HOST_PRISM)
@@ -43,6 +49,9 @@
 #if defined(_WIN32)
 #define PRISM_FILE "prism.dll"
 #define PRISM_CALL __cdecl
+#elif defined(HOST_PRISM_HERE)
+#define PRISM_FILE "Frameworks/libprism.dylib"
+#define PRISM_CALL
 #elif defined(__APPLE__)
 #define PRISM_FILE "libprism.dylib"
 #define PRISM_CALL
@@ -80,22 +89,13 @@ static struct {
     int state;                  /* 0 not tried, 1 opening, 2 speaking, 3 none */
 } g_sp;
 
-/* The library's calls all come from this thread. */
-static int SDLCALL speech_thread(void *unused)
+static void *backend_open(void)
 {
-    void *ctx, *backend = NULL;
-    char text[LINE_BYTES];
-    int now, hush;
+    void *ctx, *backend;
 
-    (void)unused;
-#if defined(_WIN32)
-    (void)CoInitializeEx(NULL, COINIT_MULTITHREADED);   /* the way to JAWS and others is COM */
-#endif
     g_sp.config = g_sp.config_init();
     ctx = g_sp.init(&g_sp.config);
-    if (ctx != NULL) {
-        backend = g_sp.create_best(ctx);
-    }
+    backend = ctx != NULL ? g_sp.create_best(ctx) : NULL;
     if (backend != NULL) {
         const char *name = g_sp.name(backend);
 
@@ -103,6 +103,22 @@ static int SDLCALL speech_thread(void *unused)
     } else {
         host_say("eidos: no screen reader or voice for speech\n");
     }
+    return backend;
+}
+
+#if !defined(HOST_PRISM_HERE)
+/* The library's calls all come from this thread. */
+static int SDLCALL speech_thread(void *unused)
+{
+    void *backend;
+    char text[LINE_BYTES];
+    int now, hush;
+
+    (void)unused;
+#if defined(_WIN32)
+    (void)CoInitializeEx(NULL, COINIT_MULTITHREADED);   /* the way to JAWS and others is COM */
+#endif
+    backend = backend_open();
     SDL_LockMutex(g_sp.lock);
     g_sp.state = backend != NULL ? 2 : 3;
     SDL_BroadcastCondition(g_sp.ready);
@@ -133,6 +149,8 @@ static int SDLCALL speech_thread(void *unused)
     SDL_UnlockMutex(g_sp.lock);
     return 0;
 }
+
+#endif
 
 /* The library's file; 0 when there is none. */
 static int speech_path(char *out, size_t n)
@@ -397,6 +415,8 @@ static int reader_runs(void)
     }
     return SDL_GetAtomicInt(&g_reader) == 2;
 }
+#elif defined(HOST_PRISM_HERE)
+static int reader_runs(void) { return host_ios_voiceover(); }
 #else
 static int reader_runs(void) { return 0; }      /* macOS: not known */
 #endif
@@ -439,6 +459,32 @@ static int speech_load(void)
     return 1;
 }
 
+#if defined(HOST_PRISM_HERE)
+static void *g_voice;
+
+static int speech_open(void)
+{
+    if (g_sp.state == 0) {
+        g_voice = speech_load() ? backend_open() : NULL;
+        g_sp.state = g_voice != NULL ? 2 : 3;
+    }
+    return g_sp.state == 2;
+}
+
+static void speech_say(const char *text, int now)
+{
+    if (speech_open() && g_sp.output(g_voice, text, now != 0) != 0) {
+        (void)g_sp.speak(g_voice, text, now != 0);
+    }
+}
+
+static void speech_hush(void)
+{
+    if (speech_open()) {
+        (void)g_sp.stop(g_voice);
+    }
+}
+#else
 static int speech_open(void)
 {
     int on;
@@ -508,6 +554,8 @@ static void speech_hush(void)
     SDL_UnlockMutex(g_sp.lock);
 }
 
+#endif
+
 #else   /* no Prism here */
 static int speech_there(void) { return 0; }
 static int speech_asked(void) { return 0; }
@@ -548,4 +596,14 @@ void w2c_eidos_speech_hush(struct w2c_eidos *e)
 {
     (void)e;
     speech_hush();
+}
+
+void w2c_eidos_speech_buzz(struct w2c_eidos *e, u32 kind)
+{
+    (void)e;
+#if defined(HOST_PRISM_HERE)
+    host_ios_buzz((int)kind);
+#else
+    (void)kind;
+#endif
 }

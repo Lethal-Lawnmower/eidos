@@ -916,6 +916,12 @@ static void touch_finger(EidosPlatform *p, const SDL_TouchFingerEvent *f, int ki
     g_plat_touch = p;
     out_size(p, &ow, &oh);
     touch_finger_xy(p, f->x, f->y, &x, &y);
+    if (ACC_ASK(acc_touch)) {
+        p->pad_last = 0;
+        p->touch_last = 1;
+        ACC_HOOK(acc_finger, f->fingerID, kind, x, y, ow < oh ? ow : oh, (u32)(f->timestamp / 1000000u));
+        return;
+    }
 
     /* a finger already followed, off the controller */
     if (p->ui_f.on && p->ui_f.id == f->fingerID) {
@@ -2611,6 +2617,10 @@ int eidos_platform_pump(EidosPlatform *p)
         }
     }
     while (SDL_PollEvent(&ev)) {
+        if (((ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN || ev.type == SDL_EVENT_MOUSE_BUTTON_UP) && ev.button.which == SDL_TOUCH_MOUSEID)
+            && ACC_ASK(acc_touch)) {
+            continue;                   /* a gesture's finger is no pointer */
+        }
         switch (ev.type) {
         case SDL_EVENT_QUIT:
             p->quit = 1;
@@ -2744,6 +2754,7 @@ int eidos_platform_pump(EidosPlatform *p)
             break;
         case SDL_EVENT_WINDOW_FOCUS_LOST:
             touch_free_drop(p);
+            ACC_HOOK(acc_fingers_lost);
             break;
         case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
         case SDL_EVENT_DISPLAY_CURRENT_MODE_CHANGED:
@@ -2843,6 +2854,7 @@ int eidos_platform_pump(EidosPlatform *p)
                     p->touch_keys |= p->finger[i].keys;
                 }
             }
+            ACC_HOOK(acc_touch_held, (u32)SDL_GetTicks(), &p->touch_keys);
             p->touch_pump++;
             if (g_world_asked != 0) {
                 g_world_asked--;

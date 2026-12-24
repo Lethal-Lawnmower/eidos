@@ -57,6 +57,7 @@ static const char *const k_pad_icons[] = {
 static const char *const k_fast_modes[] = { "hold", "toggle" };
 static const char *const k_fast_speeds[] = { "2x", "3x", "4x", "max" };
 static const char *const k_fast_sounds[] = { "normal", "sped up" };
+static const char *const k_touch_tap[] = { "directions", "walk" };
 static const char *const k_progress[] = { "speech", "beeps", "both", "off" };
 static const char *const k_touch_bars[] = { "normal", "large" };
 static const char *const k_game_speeds[] = { "slow", "mid", "fast" };
@@ -144,6 +145,8 @@ static const EidosOption k_options[EIDOS_OPT_COUNT] = {
       1, k_offon, "", 0, NULL },
     { "Sound", "progress_bars", "Progress bars", EIDOS_OPTKIND_CHOICE, 0, 3, 1,
       0, k_progress, "", 0, NULL },
+    { "Controls", "tap_on_the_map", "Tap on the map", EIDOS_OPTKIND_CHOICE, 0, 1, 1,
+      0, k_touch_tap, "", 0, NULL },
     { "Controls", "touch_bars", "Touch bar size", EIDOS_OPTKIND_CHOICE, 0, 1, 1,
       0, k_touch_bars, "", 0, NULL },
     /* (shown on the Network tab; [network] in the file is the relay's own) */
@@ -2693,7 +2696,7 @@ static int write_file(FILE *fp, const Model *m)
             continue;                   /* not chosen yet: the game asks at its title menu */
         }
         if ((id == EIDOS_OPT_SPEECH && !m->speech_chosen)
-            || ((id == EIDOS_OPT_WALK_SOUNDS || id == EIDOS_OPT_FOOTSTEPS || id == EIDOS_OPT_PROGRESS) && m->v[id] == o->def)) {
+            || ((id == EIDOS_OPT_WALK_SOUNDS || id == EIDOS_OPT_FOOTSTEPS || id == EIDOS_OPT_PROGRESS || id == EIDOS_OPT_TOUCH_TAP) && m->v[id] == o->def)) {
             continue;                   /* the file of a player without speech knows nothing of it */
         }
         if (eidos_settings_option_is_game(id)) {

@@ -208,7 +208,12 @@ void acc_pad_learn_tick(void);                      /* pad_learn.c: a controller
 void acc_pad_learn_stop(void);
 /* What to hold, by the names on the pad: "LT". */
 const char *acc_pad_holder(char *out, int cap);
+unsigned acc_places(void);                          /* where the player is, ACC_AT_*  */
 extern int acc_pad_test_held;                       /* the access sweep holds the trigger */
+
+/* ---- a phone's screen (touch.c) ------------------------------------ */
+const char *acc_touch_name(u32 mask);               /* a button's gesture, NULL: none */
+void acc_out_buzz(int kind);                        /* 1 a step, 2 into something */
 
 /* ---- the game's messages (message.c) ------------------------------ */
 

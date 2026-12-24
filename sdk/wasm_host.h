@@ -66,6 +66,8 @@ BW_WASM_IMPORT(speech_asked) int bw_host_speech_asked(void);
 BW_WASM_IMPORT(speech_open) int bw_host_speech_open(void);
 BW_WASM_IMPORT(speech_say) void bw_host_speech_say(const char *utf8, int now);
 BW_WASM_IMPORT(speech_hush) void bw_host_speech_hush(void);
+/* A phone's short tick: 1 a step, 2 into something. */
+BW_WASM_IMPORT(speech_buzz) void bw_host_speech_buzz(int kind);
 /* A test script's gamepad, made up by SDL (host/sdl.c, docs/test-switches.md): 0, or -1. */
 BW_WASM_IMPORT(test_pad) int bw_host_test_pad(const char *step);
 /* A controller SDL has no mapping for (host/sdl.c, engine/access/pad_learn.c):

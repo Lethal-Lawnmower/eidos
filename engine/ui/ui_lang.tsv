@@ -679,6 +679,11 @@ Mega Evolution	Méga-Évolution	Mega-Entwicklung	Megaevoluzione	Megaevolución
 Z-Move	Capacité Z	Z-Attacke	Mossa Z	Movimiento Z
 Dynamax	Dynamax	Dynamax	Dynamax	Dinamax
 Terastallize	Téracristalliser	Terakristallisieren	Teracristallizza	Teracristalizar
+Tap on the map	Tape sur la carte	Tippen auf der Karte	Tocco sulla mappa	Toque en el mapa
+Directions	Chemin	Wegbeschreibung	Indicazioni	Indicaciones
+Walk there	Y marcher	Hingehen	Vai lì	Caminar allí
+With a screen reader: what one tap	Avec un lecteur d'écran: ce que fait	Mit Screenreader: was ein Tippen	Con lettore di schermo: cosa fa un	Con lector de pantalla: qué hace un
+does with the chosen thing.	une tape avec l'élément choisi.	mit dem gewählten Ding macht.	tocco con la cosa scelta.	toque con la cosa elegida.
 # [spoken] From here on: words only the speech says (engine/access/,
 # docs/accessibility.md): names of things on the map, conditions, places in a
 # list, help.  With speech off ui_tr does not know them, so a label that is
@@ -1511,3 +1516,25 @@ you	toi	du	tu	tú
 Pokémon statue	statue de Pokémon	Pokémon-Statue	statua di Pokémon	estatua de Pokémon
 dark	sombre	dunkel	buio	oscuro
 Dark	Il fait sombre	Es ist dunkel	È buio	Está oscuro
+Double tap: A. Two-finger double tap: B. Swipe: move.	Double tape: A. Double tape à deux doigts: B. Balayage: se déplacer.	Doppeltippen: A. Doppeltippen mit zwei Fingern: B. Wischen: bewegen.	Doppio tocco: A. Doppio tocco con due dita: B. Scorri: muoviti.	Doble toque: A. Doble toque con dos dedos: B. Deslizar: moverse.
+Tap: walk to the chosen thing, and again to stop.	Tape: marcher vers l'élément choisi, et encore pour arrêter.	Tippen: zum gewählten Ding gehen, noch einmal zum Anhalten.	Tocca: vai alla cosa scelta, e di nuovo per fermarti.	Toca: caminar a la cosa elegida, y otra vez para parar.
+Tap: directions to the chosen thing, and again to stop.	Tape: le chemin vers l'élément choisi, et encore pour arrêter.	Tippen: der Weg zum gewählten Ding, noch einmal zum Beenden.	Tocca: le indicazioni per la cosa scelta, e di nuovo per fermarle.	Toca: cómo llegar a la cosa elegida, y otra vez para parar.
+Two-finger swipe left and right: the things around you. Up and down: the kind of thing.	Balayage à deux doigts à gauche et à droite: les éléments autour de toi. Haut et bas: le type d'élément.	Mit zwei Fingern links und rechts wischen: die Dinge um dich. Hoch und runter: die Art der Dinge.	Scorri con due dita a sinistra e a destra: le cose intorno a te. Su e giù: il tipo di cosa.	Desliza dos dedos a izquierda y derecha: las cosas a tu alrededor. Arriba y abajo: el tipo de cosa.
+Three-finger double tap: the menu. Three-finger swipe right: where you are.	Double tape à trois doigts: le menu. Balayage à trois doigts à droite: où tu es.	Doppeltippen mit drei Fingern: das Menü. Mit drei Fingern nach rechts wischen: wo du bist.	Doppio tocco con tre dita: il menu. Scorri con tre dita a destra: dove sei.	Doble toque con tres dedos: el menú. Desliza tres dedos a la derecha: dónde estás.
+Two-finger swipe up: your side. Down: the foe's side.	Balayage à deux doigts vers le haut: ton camp. Vers le bas: le camp adverse.	Mit zwei Fingern hoch wischen: deine Seite. Runter: die Seite des Gegners.	Scorri con due dita in su: il tuo lato. In giù: il lato avversario.	Desliza dos dedos arriba: tu lado. Abajo: el lado rival.
+Two-finger swipe left and right: L and R. Up and down: X and Y.	Balayage à deux doigts à gauche et à droite: L et R. Haut et bas: X et Y.	Mit zwei Fingern links und rechts wischen: L und R. Hoch und runter: X und Y.	Scorri con due dita a sinistra e a destra: L e R. Su e giù: X e Y.	Desliza dos dedos a izquierda y derecha: L y R. Arriba y abajo: X e Y.
+Three-finger swipe down and up: the next line, the line before.	Balayage à trois doigts vers le bas et le haut: la ligne suivante, la ligne précédente.	Mit drei Fingern runter und hoch wischen: die nächste Zeile, die Zeile davor.	Scorri con tre dita in giù e in su: la riga seguente, la riga prima.	Desliza tres dedos abajo y arriba: la línea siguiente, la línea anterior.
+Three-finger double tap: START. Three-finger tap: SELECT.	Double tape à trois doigts: START. Tape à trois doigts: SELECT.	Doppeltippen mit drei Fingern: START. Tippen mit drei Fingern: SELECT.	Doppio tocco con tre dita: START. Tocco con tre dita: SELECT.	Doble toque con tres dedos: START. Toque con tres dedos: SELECT.
+four-finger tap for help	tape à quatre doigts pour l'aide	Tippen mit vier Fingern für Hilfe	tocco con quattro dita per l'aiuto	toque con cuatro dedos para ayuda
+double tap	double tape	Doppeltippen	doppio tocco	doble toque
+two-finger double tap	double tape à deux doigts	Doppeltippen mit zwei Fingern	doppio tocco con due dita	doble toque con dos dedos
+three-finger double tap	double tape à trois doigts	Doppeltippen mit drei Fingern	doppio tocco con tre dita	doble toque con tres dedos
+three-finger tap	tape à trois doigts	Tippen mit drei Fingern	tocco con tre dita	toque con tres dedos
+two-finger swipe up	balayage à deux doigts vers le haut	mit zwei Fingern hoch wischen	scorri con due dita in su	desliza dos dedos arriba
+two-finger swipe down	balayage à deux doigts vers le bas	mit zwei Fingern runter wischen	scorri con due dita in giù	desliza dos dedos abajo
+two-finger swipe left	balayage à deux doigts à gauche	mit zwei Fingern links wischen	scorri con due dita a sinistra	desliza dos dedos a la izquierda
+two-finger swipe right	balayage à deux doigts à droite	mit zwei Fingern rechts wischen	scorri con due dita a destra	desliza dos dedos a la derecha
+swipe up	balayage vers le haut	hoch wischen	scorri in su	desliza arriba
+swipe down	balayage vers le bas	runter wischen	scorri in giù	desliza abajo
+swipe left	balayage à gauche	links wischen	scorri a sinistra	desliza a la izquierda
+swipe right	balayage à droite	rechts wischen	scorri a destra	desliza a la derecha

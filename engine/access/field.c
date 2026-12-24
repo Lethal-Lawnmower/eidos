@@ -350,6 +350,7 @@ static void bump(void)
         return;
     }
     what = nav_ahead(&g_player, g_player.dir, &st);
+    acc_out_buzz(st.kind == ACC_STEP_NO || st.kind == ACC_STEP_BLOCKED ? 2 : 0);
     nav_trace("bump %s: kind %d, %s", nav_dir_word(g_player.dir), st.kind, what);
     if (st.kind != ACC_STEP_NO && st.kind != ACC_STEP_BLOCKED) {
         g_walk.push = 0;
@@ -382,6 +383,7 @@ static void feel(void)
         const u32 now = terrain_of_step(&g_walk.at, &g_player.at, g_walk.terrain);
 
         nav_step_sound(now);
+        acc_out_buzz(1);
         terrain_words(now, g_walk.terrain);
         g_walk.terrain = now;
         g_walk.at = g_player.at;

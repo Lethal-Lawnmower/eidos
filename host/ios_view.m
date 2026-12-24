@@ -8,6 +8,9 @@
  * a swipe from the bottom edge first showing it, the second going home.
  * So the host gives SDL's controller those two answers before the window
  * is made.
+ *
+ * And what a blind player needs of the view: VoiceOver hands it its touches
+ * (watch_reader), and the phone's short ticks (host_ios_buzz).
  */
 
 #import <UIKit/UIKit.h>
@@ -55,12 +58,72 @@ static void watch_power(void)
                 usingBlock:^(NSNotification *n) { (void)n; note_power(); }];
 }
 
+int host_ios_voiceover(void)
+{
+    return UIAccessibilityIsVoiceOverRunning() ? 1 : 0;
+}
+
+/* The game's view is one element that takes touches itself: with Direct Touch on (VoiceOver's rotor), a finger
+ * is the game's (engine/access/touch.c).  SDL may make its view anew, so it is looked at each second. */
+static void mark_view(void)
+{
+    static void *marked;                /* (only compared) */
+
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+        if (![scene isKindOfClass:UIWindowScene.class]) {
+            continue;
+        }
+        for (UIWindow *w in ((UIWindowScene *)scene).windows) {
+            UIViewController *vc = w.rootViewController;
+
+            if (vc == nil || [NSStringFromClass(vc.class) rangeOfString:@"SDL_uikit"].location == NSNotFound || (void *)vc.view == marked
+                || vc.presentedViewController != nil) {
+                continue;
+            }
+            marked = (void *)vc.view;
+            vc.view.isAccessibilityElement = YES;
+            vc.view.accessibilityLabel = @"Game screen";
+            vc.view.accessibilityHint = @"Turn the rotor to Direct Touch, and your touches go to the game.";
+            vc.view.accessibilityTraits = UIAccessibilityTraitAllowsDirectInteraction;
+            UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, vc.view);
+        }
+    }
+}
+
+static void watch_reader(void)
+{
+    [NSTimer scheduledTimerWithTimeInterval:1.0 repeats:YES block:^(NSTimer *t) {
+        (void)t;
+        if (UIAccessibilityIsVoiceOverRunning()) {
+            mark_view();
+        }
+    }];
+}
+
+void host_ios_buzz(int kind)
+{
+    static UIImpactFeedbackGenerator *step, *bump;
+
+    if (step == nil) {
+        step = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleSoft];
+        bump = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleRigid];
+    }
+    if (kind == 1) {
+        [step impactOccurredWithIntensity:0.5];
+        [step prepare];
+    } else if (kind == 2) {
+        [bump impactOccurredWithIntensity:0.8];
+        [bump prepare];
+    }
+}
+
 void host_ios_view_setup(void)
 {
     Class vc = NSClassFromString(@"SDL_uikitviewcontroller");
     Method m;
 
     watch_power();
+    watch_reader();
     if (vc == Nil) {
         return;
     }

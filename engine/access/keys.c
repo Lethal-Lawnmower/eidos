@@ -130,6 +130,10 @@ const char *acc_key_name(u32 mask, char *out, int cap)
     if (bit == 12) {
         return out;
     }
+    if (acc_touch() && !acc_on_pad()) {
+        snprintf(out, (size_t)cap, "%s", acc_touch_name(mask));
+        return out;
+    }
     label = ui_key_label(k_button[bit].label);
     if (label[0] == UI_PAD_TOKEN) {
         const char *w = pad_word(label[1] - 'A');

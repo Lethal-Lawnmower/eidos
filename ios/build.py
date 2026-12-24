@@ -37,6 +37,7 @@ def main():
     ap.add_argument("--device", action="store_true", help="for devices, not the simulator")
     ap.add_argument("--deployment-target", default="15.0")
     ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--prism", default="", help="a folder with libprism.dylib and its licenses/ (ios/fetch_prism.py): speech")
     ap.add_argument("--xcode", action="store_true", help="make and open an Xcode project for devices")
     ap.add_argument("--team", default="", help="the signing team's id, for --xcode")
     a = ap.parse_args()
@@ -83,7 +84,15 @@ def main():
             run(["open", proj])
         return 0
     run(["cmake", "--build", build, "--parallel", str(a.jobs), "--target", "eidos"], env=env)
-    print("ios/build.py: %s" % os.path.join(build, "eidos.app"))
+    app = os.path.join(build, "eidos.app")
+    if a.prism:
+        os.makedirs(os.path.join(app, "Frameworks"), exist_ok=True)
+        shutil.copy(os.path.join(a.prism, "libprism.dylib"), os.path.join(app, "Frameworks"))
+        shutil.copytree(os.path.join(a.prism, "licenses"), os.path.join(app, "Prism licenses"), dirs_exist_ok=True)
+        if not a.device:
+            run(["codesign", "--force", "--sign", "-", os.path.join(app, "Frameworks", "libprism.dylib")])
+            run(["codesign", "--force", "--sign", "-", app])
+    print("ios/build.py: %s" % app)
     return 0
 
 

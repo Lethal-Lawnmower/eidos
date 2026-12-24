@@ -12,6 +12,7 @@ int acc_out_asked(void) { return bw_host_speech_asked(); }
 int acc_out_open(void) { return bw_host_speech_open(); }
 void acc_out_say(const char *utf8, int now) { bw_host_speech_say(utf8, now); }
 void acc_out_hush(void) { bw_host_speech_hush(); }
+void acc_out_buzz(int kind) { bw_host_speech_buzz(kind); }
 #else
 /* The native test builds have no speech, only the trace. */
 int acc_out_there(void) { return 0; }
@@ -19,4 +20,5 @@ int acc_out_asked(void) { return 0; }
 int acc_out_open(void) { return 0; }
 void acc_out_say(const char *utf8, int now) { (void)utf8; (void)now; }
 void acc_out_hush(void) { }
+void acc_out_buzz(int kind) { (void)kind; }
 #endif

@@ -42,6 +42,9 @@ extern int acc_on(void) ACC_HOOK_WEAK;
  * did not say that there is to be no speech. */
 extern int acc_offered(void) ACC_HOOK_WEAK;
 
+/* Speech is on and the screen is a phone's: gestures (touch.c) in place of the on-screen controller. */
+extern int acc_touch(void) ACC_HOOK_WEAK;
+
 /* ---- always (access.c) ---------------------------------------------- */
 
 /* engine/boot/frame.c: once a game frame, after the interface drew. */
@@ -68,6 +71,11 @@ extern void acc_drawn_dialog(const char *msg, const char *const *choices, int n,
 
 /* port_settings.c: Settings refused a button for the speech's commands. */
 extern void acc_bind_refused(void) ACC_HOOK_WEAK;
+/* touch.c: a finger went down (0), moved (1) or lifted (2), in pixels of a screen whose shorter side is
+ * `side`; the system took them all; and the game's buttons the gestures hold now, added to `keys`. */
+extern void acc_finger(uint64_t id, int kind, int x, int y, int side, uint32_t now_ms) ACC_HOOK_WEAK;
+extern void acc_fingers_lost(void) ACC_HOOK_WEAK;
+extern void acc_touch_held(uint32_t now_ms, uint32_t *keys) ACC_HOOK_WEAK;
 /* port_wizard.c: the first-run setup window, each frame. */
 struct EidosWizardView;
 extern void acc_wizard_seen(const struct EidosWizardView *v) ACC_HOOK_WEAK;

@@ -31,6 +31,7 @@
 #include "font.h"
 #include "picker.h"
 #include "plat_thread.h"
+#include "platform.h"
 #include "wizard.h"
 
 #define W EIDOS_WIZARD_WIDTH
@@ -685,8 +686,42 @@ static int wants_file(const Wiz *z)
     return z->screen == EIDOS_WIZARD_WELCOME || z->screen == EIDOS_WIZARD_REFUSED;
 }
 
+/* What the gestures of a blind player pressed, as a gamepad's buttons do. */
+static void gestures(Wiz *z)
+{
+    static u32 was;
+    u32 keys = 0, now;
+
+    ACC_HOOK(acc_touch_held, (u32)SDL_GetTicks(), &keys);
+    now = keys & ~was;
+    was = keys;
+    if ((now & (EIDOS_PAD_A | EIDOS_PAD_START)) != 0u && z->focus >= 0 && z->focus < z->nbuttons) {
+        act(z, z->button[z->focus].action);
+    } else if ((now & EIDOS_PAD_B) != 0u && z->job != NULL) {
+        cancel(z);
+    } else if ((now & (EIDOS_PAD_LEFT | EIDOS_PAD_RIGHT | EIDOS_PAD_UP | EIDOS_PAD_DOWN)) != 0u && z->nbuttons > 0) {
+        z->focus = (z->focus + 1) % z->nbuttons;
+    }
+}
+
 static void handle(Wiz *z, const SDL_Event *e)
 {
+    if (ACC_ASK(acc_touch)) {
+        const int down = e->type == SDL_EVENT_FINGER_DOWN, up = e->type == SDL_EVENT_FINGER_UP || e->type == SDL_EVENT_FINGER_CANCELED;
+
+        if (down || up || e->type == SDL_EVENT_FINGER_MOTION) {
+            int w = 0, h = 0;
+
+            SDL_GetWindowSize(z->win, &w, &h);
+            ACC_HOOK(acc_finger, e->tfinger.fingerID, down ? 0 : up ? 2 : 1, (int)(e->tfinger.x * (float)w),
+                     (int)(e->tfinger.y * (float)h), w < h ? w : h, (u32)(e->tfinger.timestamp / 1000000u));
+            return;
+        }
+        if ((e->type == SDL_EVENT_MOUSE_BUTTON_UP && e->button.which == SDL_TOUCH_MOUSEID)
+            || (e->type == SDL_EVENT_MOUSE_MOTION && e->motion.which == SDL_TOUCH_MOUSEID)) {
+            return;
+        }
+    }
     switch (e->type) {
     case SDL_EVENT_QUIT:
     case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
@@ -920,6 +955,7 @@ int eidos_wizard_run(const EidosWizardConfig *cfg, char *rom_out, size_t n)
             cfg->script(cfg->user, &v);
         }
         z.frame++;
+        gestures(&z);
 #if defined(__wasm__)
         /* the wasm32 build's threads take turns: the install job runs
          * while this one sleeps */

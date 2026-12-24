@@ -78,7 +78,7 @@ static void want(u32 button, int kind, int index)
 }
 
 /* Where the player is, for the commands of one place only. */
-static unsigned places(void)
+unsigned acc_places(void)
 {
     unsigned at = 0;
     int i;
@@ -192,7 +192,7 @@ void acc_pad_run(void)
     int k;
 
     g_pad.n = 0;
-    g_pad.at = places();
+    g_pad.at = acc_places();
     for (k = 0; k < n; k++) {
         const u32 b = g_pad.want[k].button;
         const int i = b != 0 ? acc_bind_under(b, g_pad.at, g_pad.more)
@@ -226,7 +226,7 @@ const char *acc_pad_holder(char *out, int cap)
 /* The commands of this screen, those of one place first: by themselves, then with the trigger held. */
 void acc_pad_help(void)
 {
-    const unsigned at = places();
+    const unsigned at = acc_places();
     char name[128], hold[96], line[1600];
     int held, pass, i, n = 0;
 

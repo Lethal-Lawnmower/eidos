@@ -55,7 +55,7 @@ static void title_poll(int entering)
         acc_part(&l, "Pok\xC3\xA9mon %s", ui_tr(tt_white() ? "White Version" : "Black Version"));
         acc_part(&l, "%s", ui_tr("PRESS START"));
         acc_part(&l, ui_trf("START is %s"), acc_keys("{START}"));
-        acc_part(&l, "%s", ui_tr("F8 for help"));
+        acc_part(&l, "%s", acc_touch() ? ui_tr("four-finger tap for help") : ui_tr("F8 for help"));
         if (eidos_settings_pads() > 0) {
             char hold[96], start[48];
 

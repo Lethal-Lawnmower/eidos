@@ -61,6 +61,8 @@ const char *const k_sui_option_help[EIDOS_OPT_COUNT][2] = {
                                         "step, by the ground: grass, water..." },
     [EIDOS_OPT_PROGRESS]            = { "With a screen reader: beeps rise",
                                         "as saving goes on." },
+    [EIDOS_OPT_TOUCH_TAP]           = { "With a screen reader: what one tap",
+                                        "does with the chosen thing." },
 #ifdef EIDOS_PS4
     [EIDOS_OPT_AA]                  = { "Auto: not in real-map battles.",
                                         "Always makes those slower." },
@@ -117,6 +119,7 @@ const char *const k_sui_option_labels[EIDOS_OPT_COUNT] = {
     [EIDOS_OPT_WALK_SOUNDS]         = "Wall and door sounds",
     [EIDOS_OPT_FOOTSTEPS]           = "Footsteps",
     [EIDOS_OPT_PROGRESS]            = "Progress bars",
+    [EIDOS_OPT_TOUCH_TAP]           = "Tap on the map",
     [EIDOS_OPT_UPDATE_CHECK]        = "Check for updates",
     /* (the game's own: shown in the game's own words, sui_game_option_text; these are for a program without them) */
     [EIDOS_OPT_GAME_TEXT_SPEED]     = "Text speed",
@@ -229,6 +232,8 @@ static const ValueName k_value_names[] = {
     { EIDOS_OPT_PROGRESS,            1, "Beeps" },
     { EIDOS_OPT_PROGRESS,            2, "Speech and beeps" },
     { EIDOS_OPT_PROGRESS,            3, "Off" },
+    { EIDOS_OPT_TOUCH_TAP,           0, "Directions" },
+    { EIDOS_OPT_TOUCH_TAP,           1, "Walk there" },
     { EIDOS_OPT_UPDATE_CHECK,        0, "Off" },
     { EIDOS_OPT_UPDATE_CHECK,        1, "On" },
 };

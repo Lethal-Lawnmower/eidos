@@ -750,15 +750,13 @@ static char **mobile_args(int *argc)
             }
         }
     }
-    /* a phone plays landscape only; an iPad turns both ways (the
+    /* Android plays landscape only; iOS turns both ways (the
      * one-screen layout fits a tall window, ios/Info.plist.in) */
-    SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
 #if defined(__APPLE__)
+    SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight Portrait PortraitUpsideDown");
     host_ios_view_setup();
-    if (host_ios_is_pad()) {
-        SDL_SetHint(SDL_HINT_ORIENTATIONS,
-                    "LandscapeLeft LandscapeRight Portrait PortraitUpsideDown");
-    }
+#else
+    SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
 #endif
     return argv;
 }

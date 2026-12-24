@@ -1,0 +1,94 @@
+# A test build of eidos for iPhone with speech (docs/accessibility-ios.md).  Not a release.
+name: iOS with speech (test)
+on:
+  push:
+    branches: [ios-speech]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-speech
+  cancel-in-progress: true
+jobs:
+  module:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      EIDOS_WAMR_CACHE: ${{ github.workspace }}/.cache/wamr
+      EIDOS_MBEDTLS_CACHE: ${{ github.workspace }}/.cache/mbedtls
+      EIDOS_WASM_CACHE: ${{ github.workspace }}/.cache/wasm
+      EIDOS_SDL_CACHE: ${{ github.workspace }}/.cache/sdl
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - id: pin
+        run: echo "pin=$(sed -n 's/^set(EIDOS_ALETHEIA_PIN "\([0-9a-f]*\)").*/\1/p' cmake/aletheia_pin.cmake)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: Project-Holon/aletheia
+          ref: ${{ steps.pin.outputs.pin }}
+          path: aletheia
+          persist-credentials: false
+      - name: Packages
+        run: sudo apt-get update -q && sudo apt-get install -qy ninja-build libgl1-mesa-dev libegl1-mesa-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev libxkbcommon-dev libwayland-dev wayland-protocols libdrm-dev libgbm-dev libpulse-dev libasound2-dev libudev-dev libdbus-1-dev libibus-1.0-dev
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: ios-speech-linux-${{ hashFiles('tools/fetch_sdl.py', 'tools/fetch_wamr.py', 'tools/fetch_mbedtls.py', 'tools/fetch_wasm.py') }}
+      - name: Fetch SDL3, WAMR, Mbed TLS and the wasm toolchain
+        run: |
+          python3 tools/fetch_sdl.py --flavor mingw
+          python3 tools/fetch_sdl.py --flavor source --build --tag linux-x64
+          python3 tools/fetch_wamr.py
+          python3 tools/fetch_mbedtls.py
+          python3 tools/fetch_wasm.py
+      - name: Stand-ins for the few ROM bytes the sources include
+        run: python3 tools/package_release.py placeholders --aletheia-root aletheia
+      - name: Build the game's module
+        run: |
+          python3 tools/build64.py --build-dir build64 --release \
+            --aletheia-root "$PWD/aletheia" --data-root "$PWD/no-game-data/extract/data" \
+            --sdl3-prefix "$(python3 tools/fetch_sdl.py --locate source --tag linux-x64)"
+      - uses: actions/upload-artifact@v4
+        with: { name: module, path: build64/module/eidos_boot.wasm, if-no-files-found: error, retention-days: 3 }
+  ios:
+    needs: module
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      EIDOS_SDL_CACHE: ${{ github.workspace }}/.cache/sdl
+      EIDOS_WASM_CACHE: ${{ github.workspace }}/.cache/wasm
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: module, path: module }
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: ios-speech-mac-${{ hashFiles('tools/fetch_sdl.py', 'tools/fetch_wasm.py') }}
+      - run: brew install ninja
+        env: { HOMEBREW_NO_AUTO_UPDATE: "1" }
+      - name: Fetch SDL3's source and the wasm toolchain
+        run: |
+          python3 tools/fetch_sdl.py --flavor source
+          python3 tools/fetch_wasm.py
+      - name: Prism, from its official release
+        run: python3 ios/fetch_prism.py prism-ios
+      - name: Build the app for devices
+        run: python3 ios/build.py --module module/eidos_boot.wasm --build-dir build-ios --device --jobs 4 --prism prism-ios/device
+      - name: The IPA (unsigned)
+        run: |
+          mkdir -p dist stage/Payload
+          ditto build-ios/eidos.app stage/Payload/eidos.app
+          (cd stage && zip -qry ../dist/eidos-ios-speech.ipa Payload)
+          ls -l dist; find build-ios/eidos.app -maxdepth 2 | head -40; otool -L build-ios/eidos.app/Frameworks/libprism.dylib
+      - uses: actions/upload-artifact@v4
+        with: { name: eidos-ios-speech, path: dist/*.ipa, if-no-files-found: error, retention-days: 7 }
+      - name: Build for the simulator, and start it
+        run: |
+          python3 ios/build.py --module module/eidos_boot.wasm --build-dir build-sim --jobs 4 --prism prism-ios/simulator
+          bash ios/simulator_speech.sh build-sim/eidos.app logs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: simulator-logs, path: logs, if-no-files-found: ignore, retention-days: 7 }

@@ -228,6 +228,9 @@ void sui_build_rows(void)
         sui_add_row(ROW_OPTION, EIDOS_OPT_FOOTSTEPS, 0);
         sui_add_row(ROW_OPTION, EIDOS_OPT_WALK_SOUNDS, 0);
         sui_add_row(ROW_OPTION, EIDOS_OPT_PROGRESS, 0);
+        if (ACC_ASK(acc_touch)) {
+            sui_add_row(ROW_OPTION, EIDOS_OPT_TOUCH_TAP, 0);
+        }
         for (i = 0; i < eidos_settings_button_count(); i++) {
             if (eidos_settings_button(i)->mask == EIDOS_PAD_SPEECH) {
                 sui_add_row(ROW_BIND, i, 0);

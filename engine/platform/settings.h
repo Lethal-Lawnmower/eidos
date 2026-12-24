@@ -164,6 +164,8 @@ enum {
     EIDOS_OPT_PROGRESS,             /* with a screen reader, how a progress bar is
                                        told: 0 speech (the default), 1 beeps
                                        that rise, 2 both, 3 not            */
+    EIDOS_OPT_TOUCH_TAP,            /* with a screen reader on a phone, a tap on the map:
+                                       0 directions (the default), 1 walks there */
     EIDOS_OPT_TOUCH_BARS,           /* 0 normal (the default), 1 large: the top
                                        and bottom bars a little taller, easier
                                        to tap */
