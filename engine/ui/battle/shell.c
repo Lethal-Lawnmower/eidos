@@ -31,6 +31,10 @@ void bt_shell_layout(EidosUiCtx *c, const Bt *b, Shell *s)
     u8 *chooser = rdp(b->core, 0xBC);
 
     s->pw = ui_clamp(w * 35 / 100, 150, 166);
+    if (ui_upright(c)) {
+        s->pw = w - 12;
+        h -= UP_MSG_H + 4;      /* (the message stands under the plates, not beside them) */
+    }
     s->px = w - s->pw - 6;
     for (vp = 2; vp <= 6; vp += 2) {
         u8 *poke = bt_poke_at_view(b, vp);
@@ -89,7 +93,8 @@ void bt_shell_layout(EidosUiCtx *c, const Bt *b, Shell *s)
  */
 void bt_battle_place(EidosUiCtx *c, const Shell *s, UiBattleLayout *l, int what)
 {
-    int w = c->canvas->w, h = c->canvas->h, i, th = 26, g = 3, tw = (s->pw - g) / 2;
+    int w = c->canvas->w, h = c->canvas->h, i;
+    const int up = ui_upright(c), th = up ? UP_TILE_H : 26, g = up ? 4 : 3, tw = (s->pw - g) / 2;
     int x0 = s->px, y0 = s->top - 2 * th - g;
     const UiThemeOps *t = ui_theme_active();
 
@@ -117,6 +122,13 @@ void bt_battle_place(EidosUiCtx *c, const Shell *s, UiBattleLayout *l, int what)
     l->msg.y = h - ui_bar_h(c) - 6 - 40;
     l->msg.w = s->px - 6 - 6;
     l->msg.h = 40;
+    if (up) {
+        l->foe_y = 34;          /* under the fast forward button */
+        l->foe_w = ui_clamp(w * 58 / 100, 150, 200);
+        l->msg.y = h - ui_bar_h(c) - 6 - UP_MSG_H;
+        l->msg.w = w - 12;
+        l->msg.h = UP_MSG_H;
+    }
     for (i = 0; i < 4; i++) {
         l->cmd[i].x = l->move[i].x = x0 + (i % 2) * (tw + g);
         l->cmd[i].y = l->move[i].y = y0 + (i / 2) * (th + g);

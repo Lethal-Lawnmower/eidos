@@ -162,6 +162,16 @@ int ui_theme_active_has_frame(void);
 /* The height of the field's top bar (16, more with the large touch bars). */
 int ui_top_bar_h(void);
 int ui_bottom_bar(const EidosUiCtx *c, int y, int h, int *bh);
+/* A phone held upright: the screens stand in one column, as wide as the
+ * phone, with what is touched in its lower half.  Its canvas has at least
+ * UI_UPRIGHT_COLS columns and about twice as many rows. */
+#define UI_UPRIGHT_COLS 320
+int ui_upright(const EidosUiCtx *c);
+int ui_upright_phone(int win_w, int win_h);
+/* What the system covers at the window's top, in window pixels: the canvas
+ * starts below it (engine/ui/core/frame.c). */
+extern int g_ui_top_cut;
+const EidosUiCanvas *ui_with_top(EidosUiCanvas *whole, const EidosUiCanvas *cv, int win_h);
 /* The left inset for a piece drawn from the canvas's left edge. */
 int ui_safe_left(const EidosUiCtx *c);
 

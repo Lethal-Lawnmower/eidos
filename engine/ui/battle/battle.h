@@ -295,6 +295,12 @@ static inline int gauge_badge(const Bt *b, int vp)
 #define PLATE_H   32
 
 #define PLATE_GAP 3
+/* A phone held upright (ui_upright): the message along the bottom, your
+ * plates over it and the commands or moves over those, each as wide as the
+ * phone and high enough for a thumb.  None of them moves between the steps
+ * of a turn. */
+#define UP_MSG_H  44
+#define UP_TILE_H 42
 
 /* ------------------------------------------------------------------ */
 /* Rotation battles (#75)                                              */

@@ -433,13 +433,13 @@ static void ui_script_step(void)
             g_us.waiting = 2;
         } else if (strcmp(cmd, "cmouse") == 0 || strcmp(cmd, "cclick") == 0) {
             /* the same in the interface's own pixels, X from the canvas's middle */
-            us_mouse((g_ui_canvas.w / 2 + atoi(a1)) * g_ui_canvas.k, atoi(a2) * g_ui_canvas.k, cmd[1] == 'm' ? 1 : 0);
+            us_mouse((g_ui_canvas.w / 2 + atoi(a1)) * g_ui_canvas.k, atoi(a2) * g_ui_canvas.k + g_ui_top_cut, cmd[1] == 'm' ? 1 : 0);
             g_us.need = 6;
             g_us.have = 0;
             g_us.waiting = 2;
         } else if (strcmp(cmd, "cdown") == 0 || strcmp(cmd, "cmove") == 0 || strcmp(cmd, "cup") == 0) {
             /* a held press, a move while held, its release (a drag: the touch scrolling's tests) */
-            us_mouse((g_ui_canvas.w / 2 + atoi(a1)) * g_ui_canvas.k, atoi(a2) * g_ui_canvas.k,
+            us_mouse((g_ui_canvas.w / 2 + atoi(a1)) * g_ui_canvas.k, atoi(a2) * g_ui_canvas.k + g_ui_top_cut,
                      cmd[1] == 'd' ? 4 : cmd[1] == 'm' ? 1 : 5);
             g_us.need = 2;
             g_us.have = 0;
@@ -454,7 +454,7 @@ static void ui_script_step(void)
                 return;
             }
             eidos_platform_test_finger(atoi(a1), a2[0] == 'd' ? 0 : a2[0] == 'm' ? 1 : 2,
-                                       (g_ui_canvas.w / 2 + x) * g_ui_canvas.k, y * g_ui_canvas.k);
+                                       (g_ui_canvas.w / 2 + x) * g_ui_canvas.k, y * g_ui_canvas.k + g_ui_top_cut);
             g_us.need = 2;
             g_us.have = 0;
             g_us.waiting = 2;

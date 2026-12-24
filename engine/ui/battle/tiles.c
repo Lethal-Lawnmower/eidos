@@ -64,14 +64,15 @@ void bt_move_tile(EidosUiCtx *c, int x, int y, int w, int h, int type, const cha
     u32 col = ui_type_color(type);
     char s2[24];
     int font = ui_text_w(name, UI_FONT_LARGE) <= w - 9 - 5 ? UI_FONT_LARGE : UI_FONT_MEDIUM;
+    const int pad = h > 26 ? (h - 26) / 3 : 0;      /* (a tall tile, on a phone: the two lines nearer its middle) */
 
     bt_sheet_tile(c, x, y, w, h, col, sel, enabled);
-    ui_text(c, x + 9, y + (font == UI_FONT_LARGE ? 1 : 2), name, enabled ? UI_WHITE : UI_EDGE2,
+    ui_text(c, x + 9, y + pad + (font == UI_FONT_LARGE ? 1 : 2), name, enabled ? UI_WHITE : UI_EDGE2,
             UI_EDGE, font, 1);
-    ui_text(c, x + 9, y + h - 11, ui_type_name(type), enabled ? col : UI_EDGE2,
+    ui_text(c, x + 9, y + h - pad - 11, ui_type_name(type), enabled ? col : UI_EDGE2,
             (s32)dark3(col), UI_FONT_SMALL, 1);
     snprintf(s2, sizeof(s2), "%d/%d", pp, maxpp);
-    ui_text(c, x + w - 8 - ui_text_w(s2, UI_FONT_SMALL), y + h - 11, s2,
+    ui_text(c, x + w - 8 - ui_text_w(s2, UI_FONT_SMALL), y + h - pad - 11, s2,
             !enabled ? UI_EDGE2 : sel ? UI_WHITE : UI_LIGHT, UI_EDGE, UI_FONT_SMALL, 1);
 }
 int g_bt_mv_rise_t = 1000;

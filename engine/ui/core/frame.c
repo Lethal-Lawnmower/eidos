@@ -132,7 +132,27 @@ int eidos_ui_scale(int win_w, int win_h)
     if (win_w / 360 < k) {
         k = win_w / 360;
     }
+    if (ui_upright_phone(win_w, win_h) && win_w / UI_UPRIGHT_COLS > k) {
+        /* a phone held upright: its 360 columns are drawn a third smaller
+         * than a finger and an eye want them.  The layouts have an upright
+         * form (ui_upright) for as few as UI_UPRIGHT_COLS. */
+        k = win_w / UI_UPRIGHT_COLS;
+    }
     return k < 1 ? 1 : k;
+}
+
+/* A phone (EIDOS_PHONE) held upright: at least half as high again as wide,
+ * which no tablet is. */
+int ui_upright_phone(int win_w, int win_h)
+{
+    /* (Kosmos's layouts have the upright form; the other styles keep their 360 columns) */
+    return eidos_ui_touchpad_available() && win_w > 0 && 2 * win_h >= 3 * win_w
+        && ui_theme_active() != NULL && ui_theme_active()->battle_layout == NULL;
+}
+
+int ui_upright(const EidosUiCtx *c)
+{
+    return ui_upright_phone(c->canvas->w, c->canvas->h);
 }
 
 const char *eidos_ui_scene_name(void)
@@ -336,8 +356,70 @@ static void set_safe(const EidosUiFrame *in)
 int eidos_ps4_fps(void);     /* engine/platform/plat_sdlgpu.c */
 
 #endif
+static void ui_frame_inside(const EidosUiFrame *in, EidosUiView *view, const EidosUiCanvas **canvas);
+
+/*
+ * What the system covers at the window's top (a phone's camera cutout and
+ * its clock).  Every layout starts below it: the frame is run for a window
+ * that much lower, and the finished canvas gets the missing rows back on
+ * top, each a copy of its first row, so a bar or a page that touches the
+ * top edge reaches up behind the cutout.  The world still fills the window.
+ */
+int g_ui_top_cut;                       /* window pixels, this frame's */
+
+const EidosUiCanvas *ui_with_top(EidosUiCanvas *whole, const EidosUiCanvas *cv, int win_h)
+{
+    int rows = (win_h + cv->k - 1) / cv->k, top = rows - cv->h, y;
+    const size_t line = (size_t)cv->w * 4;
+
+    if (g_ui_top_cut <= 0 || top <= 0 || cv->rgba == NULL) {
+        return cv;
+    }
+    if (whole->rgba == NULL || whole->w != cv->w || whole->h != rows) {
+        u8 *p = (u8 *)realloc(whole->rgba, line * (size_t)rows);
+
+        if (p == NULL) {
+            return cv;
+        }
+        whole->rgba = p;
+        whole->w = cv->w;
+        whole->h = rows;
+    }
+    whole->k = cv->k;
+    whole->generation = cv->generation;
+    for (y = 0; y < top; y++) {
+        memcpy(whole->rgba + line * (size_t)y, cv->rgba, line);
+    }
+    memcpy(whole->rgba + line * (size_t)top, cv->rgba, line * (size_t)cv->h);
+    return whole;
+}
+
 void eidos_ui_frame(const EidosUiFrame *in, EidosUiView *view,
                     const EidosUiCanvas **canvas)
+{
+    static EidosUiFrame below;          /* (eidos_ui_frame_in keeps its address) */
+    static EidosUiCanvas whole;
+
+    below = *in;
+    g_ui_top_cut = in->safe_t > 0 && in->safe_t < in->win_h / 4 ? in->safe_t : 0;
+    if (g_ui_top_cut > 0) {
+        below.win_h -= g_ui_top_cut;
+        below.safe_t = 0;
+        if (below.mouse.y >= 0) {
+            /* (a touch behind the cutout is one on the top edge) */
+            below.mouse.y = below.mouse.y > g_ui_top_cut ? below.mouse.y - g_ui_top_cut : 0;
+        }
+    }
+    ui_frame_inside(&below, view, canvas);
+    if (g_ui_top_cut > 0) {
+        if (view->box_w > 0) {
+            view->box_y += g_ui_top_cut;
+        }
+        *canvas = ui_with_top(&whole, *canvas, in->win_h);
+    }
+}
+
+static void ui_frame_inside(const EidosUiFrame *in, EidosUiView *view, const EidosUiCanvas **canvas)
 {
     const EidosUiRecipe *r = NULL;
     int w, h;

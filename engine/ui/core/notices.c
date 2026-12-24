@@ -206,7 +206,13 @@ void eidos_ui_steady_card(const u8 *pic)
 
 const EidosUiCanvas *eidos_ui_over(void)
 {
-    return g_over_on ? &g_over : NULL;
+    static EidosUiCanvas whole;
+    const EidosUiFrame *in = eidos_ui_frame_in();
+
+    if (!g_over_on) {
+        return NULL;
+    }
+    return in != NULL ? ui_with_top(&whole, &g_over, in->win_h + g_ui_top_cut) : &g_over;
 }
 
 /* Draws the frame's steady parts and the phone's controller.  The controller

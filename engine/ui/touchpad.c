@@ -122,6 +122,7 @@ int eidos_ui_touch_controls(EidosTouchControl *out, int max)
 
     for (i = 0; i < n; i++) {
         out[i] = g_ctl[i];
+        out[i].y += g_ui_top_cut;       /* (the interface starts below the camera cutout) */
     }
     return n;
 }

@@ -23,6 +23,7 @@ static void choice_run(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *in)
     Shell sh;
     char text[2][64], question[160];
     int cw, x, y, i, hovered = -1, cur;
+    const int bh = ui_upright(c) ? UP_TILE_H : 28;
 
     if (!bt_read(&b) || b.in == NULL) {
         return;
@@ -46,7 +47,7 @@ static void choice_run(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *in)
     bt_shell_layout(c, &b, &sh);
     cw = sh.pw;
     x = sh.px;
-    y = sh.top - 2 * 28 - 3;
+    y = sh.top - 2 * bh - 3;
     keys_live(&b);
     cur = bt_input_cursor(&b);
     /* the answer taken stays lit while the game puts its cursor back on the
@@ -106,7 +107,7 @@ static void choice_run(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *in)
         return;
     }
     for (i = 0; i < 2; i++) {
-        int st = hit(c, x, y + i * 31, cw, 28);
+        int st = hit(c, x, y + i * (bh + 3), cw, bh);
 
         if (st & EIDOS_UI_HOVER) {
             hovered = i;
@@ -119,7 +120,7 @@ static void choice_run(EidosUiCtx *c, EidosUiView *view, const EidosUiFrame *in)
     for (i = 0; i < 2; i++) {
         int sel = hovered >= 0 ? hovered == i : cur == i;
 
-        ui_cmd_button(c, x, y + i * 31, cw, 28, text[i], i == 0 ? UI_MON : UI_GREY, sel);
+        ui_cmd_button(c, x, y + i * (bh + 3), cw, bh, text[i], i == 0 ? UI_MON : UI_GREY, sel);
     }
     bt_tap_service(bt_sig(&b, 4), in->frame);
     if (eidos_ui_right_click()) {

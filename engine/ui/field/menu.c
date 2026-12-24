@@ -308,20 +308,34 @@ static int g_scrim;
 static u32 g_menu_back_frame;       /* the frame the menu came back from an app */
 #define MENU_BACK_HOLD 20u                 /* the world's dimming behind it, 0..90  */
 
-/* The X menu's places: Kosmos's (the party top left, the buttons a column
+/* The width of the buttons' column and of the party's panel beside it (on a
+ * phone held upright the two share the phone's width), and the X menu's
+ * places: Kosmos's (the party top left, the buttons a column
  * at the right, as menu_run lays them), then the theme's changes. */
+static int menu_col_w(const EidosUiCtx *c)
+{
+    return ui_upright(c) ? (c->canvas->w - 28) / 2 : ui_clamp(c->canvas->w * 30 / 100, 118, 168);
+}
+
+/* The column's first row, for n buttons of height bh: the middle; on a phone
+ * held upright the foot, where the thumb is. */
+static int menu_col_top(const EidosUiCtx *c, int avail, int n, int bh, int gap)
+{
+    const int left = avail - (n * bh + (n - 1) * gap);
+    const int top = ui_upright(c) ? left : 8 + left / 2;
+
+    return top < 8 ? 8 : top;
+}
+
 static void menu_places(EidosUiCtx *c, int n, const int *slot_of, int np, UiFieldMenuLayout *l)
 {
     int cw = c->canvas->w, ch = c->canvas->h, i, gap = 4;
-    int colw = ui_clamp(cw * 30 / 100, 118, 168), colx = cw - colw - 8;
+    int colw = menu_col_w(c), colx = cw - colw - 8;
     int avail = ch - ui_bar_h(c) - 16, bh = n > 0 ? (avail - (n - 1) * gap) / n : 30, top;
     const UiThemeOps *t = ui_theme_active();
 
     bh = ui_clamp(bh, 24, 44);
-    top = 8 + (avail - (n * bh + (n - 1) * gap)) / 2;
-    if (top < 8) {
-        top = 8;
-    }
+    top = menu_col_top(c, avail, n, bh, gap);
     memset(l, 0, sizeof(*l));
     l->w = cw;
     l->h = ch - ui_bar_h(c);
@@ -335,7 +349,7 @@ static void menu_places(EidosUiCtx *c, int n, const int *slot_of, int np, UiFiel
     }
     l->party_x = 8;
     l->party_y = 8;
-    l->party_w = ui_clamp(cw * 30 / 100, 118, 168);
+    l->party_w = colw;
     l->party_pitch = 32;
     l->np = np;
     if (t->field_menu_layout != NULL) {
@@ -631,15 +645,12 @@ static void menu_layout(MenuFrame *mf)
     int i, avail;
 
     /* Layout. */
-    mf->colw = ui_clamp(cw * 30 / 100, 118, 168);
+    mf->colw = menu_col_w(c);
     mf->colx = cw - mf->colw - 8;
     avail = ch - ui_bar_h(c) - 16;
     mf->bh = n > 0 ? (avail - (n - 1) * gap) / n : 30;
     mf->bh = ui_clamp(mf->bh, 24, 44);
-    mf->top = 8 + (avail - (n * mf->bh + (n - 1) * gap)) / 2;
-    if (mf->top < 8) {
-        mf->top = 8;
-    }
+    mf->top = menu_col_top(c, avail, n, mf->bh, gap);
     mf->col_rect.x = mf->colx - 10;
     mf->col_rect.y = 0;
     mf->col_rect.w = mf->colw + 18;
